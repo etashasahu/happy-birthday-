@@ -1,0 +1,663 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Birthday, My Love</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Homemade+Apple&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --cream:#f6f1e9;
+  --beige:#e8dfd1;
+  --rose:#d9b2b2;
+  --sage:#b7c4b2;
+  --yellow:#e6d8a2;
+  --ink:#4b3f3f;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Playfair Display', serif;
+  background:var(--cream);
+  color:var(--ink);
+  overflow-x:hidden;
+}
+
+/* subtle paper grain */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+  opacity:.3;
+  pointer-events:none;
+}
+
+/* ===== JOURNAL COVER ===== */
+.cover{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.diary{
+  width:300px;
+  height:420px;
+  background:var(--rose);
+  border-radius:12px;
+  box-shadow:0 20px 40px rgba(0,0,0,.2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform 1s;
+}
+
+.diary h1{
+  text-align:center;
+  padding:20px;
+}
+
+.cover.open .diary{
+  transform:rotateY(90deg);
+}
+
+/* ===== PAGES ===== */
+.pages{
+  display:none;
+  padding:60px 20px;
+  max-width:900px;
+  margin:auto;
+}
+
+.page{
+  background:var(--beige);
+  border-radius:20px;
+  padding:40px;
+  margin-bottom:80px;
+  box-shadow:0 10px 25px rgba(0,0,0,.1);
+  position:relative;
+}
+
+/* handwritten notes */
+.hand{
+  font-family:'Homemade Apple', cursive;
+}
+
+/* ===== PHOTOS ===== */
+.polaroids{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.polaroid{
+  width:160px;
+  background:#fff;
+  padding:10px;
+  box-shadow:0 6px 15px rgba(0,0,0,.15);
+  transform:rotate(-2deg);
+  cursor:pointer;
+  user-select:none;
+}
+
+.polaroid img{
+  width:100%;
+  height:140px;
+  object-fit:cover;
+}
+
+.polaroid .back{
+  display:none;
+  font-size:13px;
+}
+
+.polaroid.flipped img{display:none;}
+.polaroid.flipped .back{display:block;}
+
+/* ===== LETTERS ===== */
+.envelope{
+  background:var(--sage);
+  padding:20px;
+  width:260px;
+  cursor:pointer;
+  border-radius:12px;
+}
+
+.letter{
+  display:none;
+  margin-top:15px;
+}
+
+/* ===== OPEN WHEN ===== */
+.open-when button{
+  background:var(--yellow);
+  border:none;
+  padding:10px 16px;
+  border-radius:20px;
+  cursor:pointer;
+  margin:6px;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.3);
+  align-items:center;
+  justify-content:center;
+}
+
+.modal-content{
+  background:var(--cream);
+  padding:30px;
+  border-radius:20px;
+  max-width:300px;
+}
+
+/* ===== TIMELINE ===== */
+.timeline{
+  border-left:2px dashed var(--rose);
+  padding-left:20px;
+}
+
+.event{
+  margin-bottom:30px;
+  cursor:pointer;
+}
+
+/* ===== EASTER EGGS ===== */
+.secret{
+  position:absolute;
+  font-size:18px;
+  cursor:pointer;
+}
+
+.secret.revealed::after{
+  content:" I love you ♡";
+}
+
+/* ===== MUSIC ===== */
+.music{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:var(--rose);
+  padding:10px;
+  border-radius:50%;
+  cursor:pointer;
+}
+
+/* ===== END NOTE ===== */
+.sealed{
+  background:var(--sage);
+  padding:30px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.final{
+  display:none;
+  margin-top:20px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- COVER -->
+<div class="cover" onclick="openDiary()">
+  <div class="diary">
+    <h1>Happy Birthday,<br>My Love</h1>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div class="pages" id="pages">
+
+  <!-- PHOTOS -->
+  <div class="page">
+    <h2>📸 Us</h2>
+    <div class="polaroids">
+      <div class="polaroid" onclick="flip(this)">
+        <img src="https://picsum.photos/300/300?1">
+        <div class="back hand">That day we laughed too much.</div>
+      </div>
+      <div class="polaroid" onclick="flip(this)">
+        <img src="https://picsum.photos/300/300?2">
+        <div class="back hand">My favourite memory.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LETTER -->
+  <div class="page">
+    <h2>💌 Letters</h2>
+    <div class="envelope" onclick="toggleLetter(this)">
+      Open me
+      <div class="letter hand">
+        Loving you is my safest place.
+      </div>
+    </div>
+  </div>
+
+  <!-- OPEN WHEN -->
+  <div class="page open-when">
+    <h2>🕊️ Open When…</h2>
+    <button onclick="openModal('miss')">You miss me</button>
+    <button onclick="openModal('sad')">You're sad</button>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="page">
+    <h2>🕰️ Our Timeline</h2>
+    <div class="timeline">
+      <div class="event">✨ First hello</div>
+      <div class="event">❤️ First I love you</div>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div class="page">
+    <div class="sealed" onclick="openFinal(this)">
+      Sealed Note
+      <div class="final hand">
+        This website stays here forever.<br>Just like us.
+      </div>
+    </div>
+  </div>
+
+  <div class="secret" style="top:20px; right:30px;" onclick="this.classList.add('revealed')">★</div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="closeModal()">
+  <div class="modal-content hand" id="modalText"></div>
+</div>
+
+<!-- MUSIC -->
+<div class="music" onclick="toggleMusic()">🎵</div>
+<audio id="bgm" loop>
+  <source src="YOUR_MUSIC.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+function openDiary(){
+  document.querySelector('.cover').classList.add('open');
+  setTimeout(()=>{
+    document.querySelector('.cover').style.display='none';
+    document.querySelector('.pages').style.display='block';
+  },900);
+}
+
+function flip(el){
+  el.classList.toggle('flipped');
+}
+
+function toggleLetter(el){
+  el.querySelector('.letter').style.display =
+    el.querySelector('.letter').style.display === 'block' ? 'none':'block';
+}
+
+function openModal(type){
+  const text={
+    miss:"Close your eyes. I'm right there.",
+    sad:"You're stronger than you know."
+  };
+  modalText.innerText=text[type];
+  modal.style.display='flex';
+}
+function closeModal(){ modal.style.display='none'; }
+
+let playing=false;
+function toggleMusic(){
+  const m=document.getElementById('bgm');
+  playing?m.pause():m.play();
+  playing=!playing;
+}
+
+function openFinal(el){
+  el.querySelector('.final').style.display='block';
+}
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Happy Birthday, My Love</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Homemade+Apple&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --cream:#f6f1e9;
+  --beige:#e8dfd1;
+  --rose:#d9b2b2;
+  --sage:#b7c4b2;
+  --yellow:#e6d8a2;
+  --ink:#4b3f3f;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Playfair Display', serif;
+  background:var(--cream);
+  color:var(--ink);
+  overflow-x:hidden;
+}
+
+/* subtle paper grain */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+  opacity:.3;
+  pointer-events:none;
+}
+
+/* ===== JOURNAL COVER ===== */
+.cover{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.diary{
+  width:300px;
+  height:420px;
+  background:var(--rose);
+  border-radius:12px;
+  box-shadow:0 20px 40px rgba(0,0,0,.2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform 1s;
+}
+
+.diary h1{
+  text-align:center;
+  padding:20px;
+}
+
+.cover.open .diary{
+  transform:rotateY(90deg);
+}
+
+/* ===== PAGES ===== */
+.pages{
+  display:none;
+  padding:60px 20px;
+  max-width:900px;
+  margin:auto;
+}
+
+.page{
+  background:var(--beige);
+  border-radius:20px;
+  padding:40px;
+  margin-bottom:80px;
+  box-shadow:0 10px 25px rgba(0,0,0,.1);
+  position:relative;
+}
+
+/* handwritten notes */
+.hand{
+  font-family:'Homemade Apple', cursive;
+}
+
+/* ===== PHOTOS ===== */
+.polaroids{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.polaroid{
+  width:160px;
+  background:#fff;
+  padding:10px;
+  box-shadow:0 6px 15px rgba(0,0,0,.15);
+  transform:rotate(-2deg);
+  cursor:pointer;
+  user-select:none;
+}
+
+.polaroid img{
+  width:100%;
+  height:140px;
+  object-fit:cover;
+}
+
+.polaroid .back{
+  display:none;
+  font-size:13px;
+}
+
+.polaroid.flipped img{display:none;}
+.polaroid.flipped .back{display:block;}
+
+/* ===== LETTERS ===== */
+.envelope{
+  background:var(--sage);
+  padding:20px;
+  width:260px;
+  cursor:pointer;
+  border-radius:12px;
+}
+
+.letter{
+  display:none;
+  margin-top:15px;
+}
+
+/* ===== OPEN WHEN ===== */
+.open-when button{
+  background:var(--yellow);
+  border:none;
+  padding:10px 16px;
+  border-radius:20px;
+  cursor:pointer;
+  margin:6px;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.3);
+  align-items:center;
+  justify-content:center;
+}
+
+.modal-content{
+  background:var(--cream);
+  padding:30px;
+  border-radius:20px;
+  max-width:300px;
+}
+
+/* ===== TIMELINE ===== */
+.timeline{
+  border-left:2px dashed var(--rose);
+  padding-left:20px;
+}
+
+.event{
+  margin-bottom:30px;
+  cursor:pointer;
+}
+
+/* ===== EASTER EGGS ===== */
+.secret{
+  position:absolute;
+  font-size:18px;
+  cursor:pointer;
+}
+
+.secret.revealed::after{
+  content:" I love you ♡";
+}
+
+/* ===== MUSIC ===== */
+.music{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:var(--rose);
+  padding:10px;
+  border-radius:50%;
+  cursor:pointer;
+}
+
+/* ===== END NOTE ===== */
+.sealed{
+  background:var(--sage);
+  padding:30px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.final{
+  display:none;
+  margin-top:20px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- COVER -->
+<div class="cover" onclick="openDiary()">
+  <div class="diary">
+    <h1>Happy Birthday,<br>My Love</h1>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div class="pages" id="pages">
+
+  <!-- PHOTOS -->
+  <div class="page">
+    <h2>📸 Us</h2>
+    <div class="polaroids">
+      <div class="polaroid" onclick="flip(this)">
+        <img src="https://picsum.photos/300/300?1">
+        <div class="back hand">That day we laughed too much.</div>
+      </div>
+      <div class="polaroid" onclick="flip(this)">
+        <img src="https://picsum.photos/300/300?2">
+        <div class="back hand">My favourite memory.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LETTER -->
+  <div class="page">
+    <h2>💌 Letters</h2>
+    <div class="envelope" onclick="toggleLetter(this)">
+      Open me
+      <div class="letter hand">
+        Loving you is my safest place.
+      </div>
+    </div>
+  </div>
+
+  <!-- OPEN WHEN -->
+  <div class="page open-when">
+    <h2>🕊️ Open When…</h2>
+    <button onclick="openModal('miss')">You miss me</button>
+    <button onclick="openModal('sad')">You’re sad</button>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="page">
+    <h2>🕰️ Our Timeline</h2>
+    <div class="timeline">
+      <div class="event">✨ First hello</div>
+      <div class="event">❤️ First I love you</div>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div class="page">
+    <div class="sealed" onclick="openFinal(this)">
+      Sealed Note
+      <div class="final hand">
+        This website stays here forever.<br>Just like us.
+      </div>
+    </div>
+  </div>
+
+  <div class="secret" style="top:20px; right:30px;" onclick="this.classList.add('revealed')">★</div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal" onclick="closeModal()">
+  <div class="modal-content hand" id="modalText"></div>
+</div>
+
+<!-- MUSIC -->
+<div class="music" onclick="toggleMusic()">🎵</div>
+<audio id="bgm" loop>
+  <source src="YOUR_MUSIC.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+function openDiary(){
+  document.querySelector('.cover').classList.add('open');
+  setTimeout(()=>{
+    document.querySelector('.cover').style.display='none';
+    document.querySelector('.pages').style.display='block';
+  },900);
+}
+
+function flip(el){
+  el.classList.toggle('flipped');
+}
+
+function toggleLetter(el){
+  el.querySelector('.letter').style.display =
+    el.querySelector('.letter').style.display === 'block' ? 'none':'block';
+}
+
+function openModal(type){
+  const text={
+    miss:"Close your eyes. I’m right there.",
+    sad:"You’re stronger than you know."
+  };
+  modalText.innerText=text[type];
+  modal.style.display='flex';
+}
+function closeModal(){ modal.style.display='none'; }
+
+let playing=false;
+function toggleMusic(){
+  const m=document.getElementById('bgm');
+  playing?m.pause():m.play();
+  playing=!playing;
+}
+
+function openFinal(el){
+  el.querySelector('.final').style.display='block';
+}
+</script>
+
+</body>
+</html>
